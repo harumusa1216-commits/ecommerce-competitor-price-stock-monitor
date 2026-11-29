@@ -9,7 +9,7 @@ Pricing starts at $2.00 per 1,000 products (down to $1.00/1,000 on higher Apify 
 | Product (`productName`) | Price | Stock (`stockStatus`) | Shipping | Action (`recommendedAction`) |
 | :--- | :--- | :--- | :--- | :--- |
 | Men's Tree Runners | $98.00 (-2.0%) | `IN_STOCK` | Free over $75 | `LAUNCH_PROMO_BUNDLE` |
-| Wireless Earbuds Pro | $79.00 (-15.0%) | `OUT_OF_STOCK` | Free over $50 | `CAPTURE_STOCKOUT_DEMAND` |
+| Wireless Earbuds Pro | $79.00 (-15.0%) | `OUT_OF_STOCK` | Free over $50 | `CAPTURE_OUT_OF_STOCK_DEMAND` |
 
 ---
 
@@ -45,7 +45,7 @@ Pricing starts at $2.00 per 1,000 products (down to $1.00/1,000 on higher Apify 
 
 ```json
 {
-  "url": "[https://allbirds.com/products/mens-tree-runners](https://allbirds.com/products/mens-tree-runners)",
+  "url": "https://allbirds.com/products/mens-tree-runners",
   "productName": "Men's Tree Runners",
   "brand": "Allbirds",
   "competitorPrice": 98.0,
@@ -68,3 +68,22 @@ Pricing starts at $2.00 per 1,000 products (down to $1.00/1,000 on higher Apify 
   "aiAnalysisMode": "Gemini",
   "checkedAt": "2026-11-16T15:30:00+00:00"
 }
+```
+
+---
+
+## Pricing (Pay-Per-Event)
+
+This Actor uses transparent **Pay-Per-Event** monetization:
+- **`product-analyzed`** (`count=1`): Charged once per product URL successfully analyzed and pushed to the dataset. Failed, unreachable, or missing URLs are safely recorded as `UNKNOWN` without charging.
+
+---
+
+## Integration with Slack, n8n, Make, and AI Agents (MCP)
+
+1. **Automated Slack Alerts (n8n / Make)**:
+   - Schedule this Actor daily or hourly via Apify Schedules or n8n's Apify node.
+   - Filter items where `urgencyLevel == "HIGH"` (e.g., `OUT_OF_STOCK` or major price undercut) and forward `slackAlertMessage` straight to a Slack Incoming Webhook.
+2. **AI Agent Integration (Apify MCP)**:
+   - Connect via `https://mcp.apify.com` so your AI merchandising assistant can inspect live competitor prices, stockouts, and shipping offers on demand.
+
