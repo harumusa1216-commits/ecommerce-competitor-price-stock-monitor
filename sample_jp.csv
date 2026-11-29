@@ -1,0 +1,61 @@
+﻿url,productName,brand,competitorPrice,compareAtPrice,currency,ourBaselinePrice,priceDiff,priceDiffPercent,pricePosition,stockStatus,freeShippingCondition,sku,variantCount,extractionSources,recommendedAction,urgencyLevel,merchandisingProposal,slackAlertMessage,aiAnalysisMode,checkedAt
+https://aoyama-skincare.example.jp/products/vitamin-c-serum-30ml,高濃度ビタミンC美容液 30mL,Aoyama Botanicals,4480.0,5200.0,JPY,4980.0,-500.0,-10.04,COMPETITOR_CHEAPER,IN_STOCK,"5,000円以上で送料無料",AB-VC30,2,"shopify_json,json_ld",LOWER_PRICE,HIGH,"競合商品「高濃度ビタミンC美容液 30mL」は 4,480 JPY（自社基準価格 4,980 JPY 比 -500 JPY (-10.04%)）、送料条件「5,000円以上で送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* 高濃度ビタミンC美容液 30mL
+• *競合価格:* 4,480 JPY（自社基準 4,980 JPY 比: -500 JPY (-10.04%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 5,000円以上で送料無料
+• *推奨アクション:* `LOWER_PRICE` — 競合商品「高濃度ビタミンC美容液 30mL」は 4,480 JPY（自社基準価格 4,980 JPY 比 -500 JPY (-10.04%)）、送料条件「5,000円以上で送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。
+• *URL:* https://aoyama-skincare.example.jp/products/vitamin-c-serum-30ml",SampleShowcase,2026-11-29T07:24:38+00:00
+https://kyoto-roasters.example.jp/products/specialty-drip-box-20,スペシャルティ ドリップコーヒー 20袋ギフトBOX,Kyoto Roasters,3240.0,3600.0,JPY,3500.0,-260.0,-7.43,COMPETITOR_CHEAPER,OUT_OF_STOCK,"3,980円以上で送料無料",KR-DRIP20,3,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,"競合商品「スペシャルティ ドリップコーヒー 20袋ギフトBOX」が欠品中（OUT_OF_STOCK）です。自社基準価格 3,500 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* スペシャルティ ドリップコーヒー 20袋ギフトBOX
+• *競合価格:* 3,240 JPY（自社基準 3,500 JPY 比: -260 JPY (-7.43%)）
+• *在庫:* `OUT_OF_STOCK` | *送料条件:* 3,980円以上で送料無料
+• *推奨アクション:* `CAPTURE_OUT_OF_STOCK_DEMAND` — 競合商品「スペシャルティ ドリップコーヒー 20袋ギフトBOX」が欠品中（OUT_OF_STOCK）です。自社基準価格 3,500 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。
+• *URL:* https://kyoto-roasters.example.jp/products/specialty-drip-box-20",SampleShowcase,2026-11-29T07:24:38+00:00
+https://shibuya-wear.example.jp/products/heavyweight-cotton-hoodie,ヘビーウェイト オーガニックコットン パーカー,SHIBUYA LAB,11800.0,13200.0,JPY,9800.0,2000.0,20.41,COMPETITOR_HIGHER,IN_STOCK,"10,000円以上で送料無料",SL-HD-BLK-L,12,"shopify_json,json_ld",RAISE_PRICE,LOW,"自社基準価格 9,800 JPY は競合商品「ヘビーウェイト オーガニックコットン パーカー」（11,800 JPY、+2,000 JPY (+20.41%)）より優位です。価格優位性を広告コピーで訴求しつつ、送料条件「10,000円以上で送料無料」を監視しながら利益率改善（段階的値上げテスト）を検討してください。","*競合価格・在庫アラート* [LOW]
+• *商品名:* ヘビーウェイト オーガニックコットン パーカー
+• *競合価格:* 11,800 JPY（自社基準 9,800 JPY 比: +2,000 JPY (+20.41%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 10,000円以上で送料無料
+• *推奨アクション:* `RAISE_PRICE` — 自社基準価格 9,800 JPY は競合商品「ヘビーウェイト オーガニックコットン パーカー」（11,800 JPY、+2,000 JPY (+20.41%)）より優位です。価格優位性を広告コピーで訴求しつつ、送料条件「10,000円以上で送料無料」を監視しながら利益率改善（段階的値上げテスト）を検討してください。
+• *URL:* https://shibuya-wear.example.jp/products/heavyweight-cotton-hoodie",SampleShowcase,2026-11-29T07:24:38+00:00
+https://tokyo-wellness.example.jp/products/whey-protein-matcha-1kg,グラスフェッド ホエイプロテイン 宇治抹茶味 1kg,Tokyo Wellness Lab,4180.0,4800.0,JPY,4980.0,-800.0,-16.06,COMPETITOR_CHEAPER,IN_STOCK,全品送料無料,TWL-PRO-MAT1K,5,"shopify_json,json_ld",LOWER_PRICE,HIGH,"競合商品「グラスフェッド ホエイプロテイン 宇治抹茶味 1kg」は 4,180 JPY（自社基準価格 4,980 JPY 比 -800 JPY (-16.06%)）、送料条件「全品送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* グラスフェッド ホエイプロテイン 宇治抹茶味 1kg
+• *競合価格:* 4,180 JPY（自社基準 4,980 JPY 比: -800 JPY (-16.06%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 全品送料無料
+• *推奨アクション:* `LOWER_PRICE` — 競合商品「グラスフェッド ホエイプロテイン 宇治抹茶味 1kg」は 4,180 JPY（自社基準価格 4,980 JPY 比 -800 JPY (-16.06%)）、送料条件「全品送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。
+• *URL:* https://tokyo-wellness.example.jp/products/whey-protein-matcha-1kg",SampleShowcase,2026-11-29T07:24:38+00:00
+https://kobe-craft.example.jp/products/titanium-vacuum-tumbler-450,真空断熱チタンタンブラー 450mL,Kobe Craft Works,6600.0,,JPY,6600.0,0.0,0.0,EQUAL,IN_STOCK,"8,000円以上で送料無料",KCW-TI450,4,json_ld,HOLD_PRICE,LOW,"競合商品「真空断熱チタンタンブラー 450mL」は自社基準価格 6,600 JPY と同水準（在庫: IN_STOCK、送料: 8,000円以上で送料無料）です。現行価格を維持し、配送スピードや特典・レビュー強化で差別化してください。","*競合価格・在庫アラート* [LOW]
+• *商品名:* 真空断熱チタンタンブラー 450mL
+• *競合価格:* 6,600 JPY（自社基準 6,600 JPY 比: +0 JPY (+0.00%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 8,000円以上で送料無料
+• *推奨アクション:* `HOLD_PRICE` — 競合商品「真空断熱チタンタンブラー 450mL」は自社基準価格 6,600 JPY と同水準（在庫: IN_STOCK、送料: 8,000円以上で送料無料）です。現行価格を維持し、配送スピードや特典・レビュー強化で差別化してください。
+• *URL:* https://kobe-craft.example.jp/products/titanium-vacuum-tumbler-450",SampleShowcase,2026-11-29T07:24:38+00:00
+https://ginza-home.example.jp/products/imabari-organic-bath-towel,今治オーガニックコットン バスタオル 2枚セット,Ginza Living,5940.0,6600.0,JPY,5500.0,440.0,8.0,COMPETITOR_HIGHER,OUT_OF_STOCK,"5,500円以上で送料無料",GL-IMABARI-2P,6,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,"競合商品「今治オーガニックコットン バスタオル 2枚セット」が欠品中（OUT_OF_STOCK）です。自社基準価格 5,500 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* 今治オーガニックコットン バスタオル 2枚セット
+• *競合価格:* 5,940 JPY（自社基準 5,500 JPY 比: +440 JPY (+8.00%)）
+• *在庫:* `OUT_OF_STOCK` | *送料条件:* 5,500円以上で送料無料
+• *推奨アクション:* `CAPTURE_OUT_OF_STOCK_DEMAND` — 競合商品「今治オーガニックコットン バスタオル 2枚セット」が欠品中（OUT_OF_STOCK）です。自社基準価格 5,500 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。
+• *URL:* https://ginza-home.example.jp/products/imabari-organic-bath-towel",SampleShowcase,2026-11-29T07:24:38+00:00
+https://minimal-desk.example.jp/products/aluminum-laptop-stand-pro,CNC削り出し アルミノートPCスタンド Pro,MinimalDesk JP,5480.0,6980.0,JPY,6480.0,-1000.0,-15.43,COMPETITOR_CHEAPER,IN_STOCK,送料無料,MD-STND-SLV,2,"shopify_json,json_ld",LOWER_PRICE,HIGH,"競合商品「CNC削り出し アルミノートPCスタンド Pro」は 5,480 JPY（自社基準価格 6,480 JPY 比 -1,000 JPY (-15.43%)）、送料条件「送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* CNC削り出し アルミノートPCスタンド Pro
+• *競合価格:* 5,480 JPY（自社基準 6,480 JPY 比: -1,000 JPY (-15.43%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 送料無料
+• *推奨アクション:* `LOWER_PRICE` — 競合商品「CNC削り出し アルミノートPCスタンド Pro」は 5,480 JPY（自社基準価格 6,480 JPY 比 -1,000 JPY (-15.43%)）、送料条件「送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。
+• *URL:* https://minimal-desk.example.jp/products/aluminum-laptop-stand-pro",SampleShowcase,2026-11-29T07:24:38+00:00
+https://kamakura-aroma.example.jp/products/hinoki-diffuser-200ml,吉野ヒノキ天然精油 リードディフューザー 200mL,Kamakura Scent,5280.0,,JPY,4400.0,880.0,20.0,COMPETITOR_HIGHER,IN_STOCK,"6,000円以上で送料無料",KS-HNK-200,3,json_ld,RAISE_PRICE,LOW,"自社基準価格 4,400 JPY は競合商品「吉野ヒノキ天然精油 リードディフューザー 200mL」（5,280 JPY、+880 JPY (+20.00%)）より優位です。価格優位性を広告コピーで訴求しつつ、送料条件「6,000円以上で送料無料」を監視しながら利益率改善（段階的値上げテスト）を検討してください。","*競合価格・在庫アラート* [LOW]
+• *商品名:* 吉野ヒノキ天然精油 リードディフューザー 200mL
+• *競合価格:* 5,280 JPY（自社基準 4,400 JPY 比: +880 JPY (+20.00%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 6,000円以上で送料無料
+• *推奨アクション:* `RAISE_PRICE` — 自社基準価格 4,400 JPY は競合商品「吉野ヒノキ天然精油 リードディフューザー 200mL」（5,280 JPY、+880 JPY (+20.00%)）より優位です。価格優位性を広告コピーで訴求しつつ、送料条件「6,000円以上で送料無料」を監視しながら利益率改善（段階的値上げテスト）を検討してください。
+• *URL:* https://kamakura-aroma.example.jp/products/hinoki-diffuser-200ml",SampleShowcase,2026-11-29T07:24:38+00:00
+https://sapporo-outdoor.example.jp/products/ultralight-folding-chair,ウルトラライト 折りたたみキャンプチェア 680g,NorthPeak Gear,7980.0,8900.0,JPY,8500.0,-520.0,-6.12,COMPETITOR_CHEAPER,IN_STOCK,"10,000円以上で送料無料",NPG-CHR-680,4,"shopify_json,json_ld",LAUNCH_PROMO_BUNDLE,MEDIUM,"競合商品「ウルトラライト 折りたたみキャンプチェア 680g」は 7,980 JPY（自社基準価格 8,500 JPY 比 -520 JPY (-6.12%)）、送料条件「10,000円以上で送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。","*競合価格・在庫アラート* [MEDIUM]
+• *商品名:* ウルトラライト 折りたたみキャンプチェア 680g
+• *競合価格:* 7,980 JPY（自社基準 8,500 JPY 比: -520 JPY (-6.12%)）
+• *在庫:* `IN_STOCK` | *送料条件:* 10,000円以上で送料無料
+• *推奨アクション:* `LAUNCH_PROMO_BUNDLE` — 競合商品「ウルトラライト 折りたたみキャンプチェア 680g」は 7,980 JPY（自社基準価格 8,500 JPY 比 -520 JPY (-6.12%)）、送料条件「10,000円以上で送料無料」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。
+• *URL:* https://sapporo-outdoor.example.jp/products/ultralight-folding-chair",SampleShowcase,2026-11-29T07:24:38+00:00
+https://fukuoka-pet.example.jp/products/grain-free-dog-treats-pack,国産無添加 鹿肉ジャーキー 3袋まとめ買いセット,Hakata Pet Kitchen,2980.0,3300.0,JPY,3480.0,-500.0,-14.37,COMPETITOR_CHEAPER,OUT_OF_STOCK,"3,000円以上で送料無料",HPK-VEN-3P,2,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,"競合商品「国産無添加 鹿肉ジャーキー 3袋まとめ買いセット」が欠品中（OUT_OF_STOCK）です。自社基準価格 3,480 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。","*競合価格・在庫アラート* [HIGH]
+• *商品名:* 国産無添加 鹿肉ジャーキー 3袋まとめ買いセット
+• *競合価格:* 2,980 JPY（自社基準 3,480 JPY 比: -500 JPY (-14.37%)）
+• *在庫:* `OUT_OF_STOCK` | *送料条件:* 3,000円以上で送料無料
+• *推奨アクション:* `CAPTURE_OUT_OF_STOCK_DEMAND` — 競合商品「国産無添加 鹿肉ジャーキー 3袋まとめ買いセット」が欠品中（OUT_OF_STOCK）です。自社基準価格 3,480 JPY を維持しつつ、検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。
+• *URL:* https://fukuoka-pet.example.jp/products/grain-free-dog-treats-pack",SampleShowcase,2026-11-29T07:24:38+00:00

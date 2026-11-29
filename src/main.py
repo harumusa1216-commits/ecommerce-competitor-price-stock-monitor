@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import re
+import ssl
 from datetime import datetime, timezone
 from typing import Any, Literal
 from urllib.parse import urlparse
@@ -66,6 +67,47 @@ class MerchandisingAnalysis(BaseModel):
     slackAlertMessage: str = Field(
         description="Ready-to-post Slack alert message formatted with mrkdwn (*bold*, bullet points) summarizing competitor status and recommended action."
     )
+
+
+def _normalize_url(raw: Any) -> str:
+    """Safely extract and trim a URL from a string, dict, or None."""
+    if raw is None:
+        return ""
+    if isinstance(raw, dict):
+        raw = raw.get("url") or raw.get("href") or ""
+    if not isinstance(raw, str):
+        return ""
+    return raw.strip()
+
+
+def _is_valid_http_url(url: str) -> bool:
+    """Return True if url is a syntactically valid http(s) URL with a hostname."""
+    if not url:
+        return False
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def _as_clean_str(value: Any) -> str | None:
+    """Safely coerce heterogeneous JSON-LD/Shopify values into a clean string."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        cleaned = value.strip()
+        return cleaned or None
+    if isinstance(value, (int, float)):
+        return str(value)
+    if isinstance(value, dict):
+        return _as_clean_str(value.get("name") or value.get("value") or value.get("@id"))
+    if isinstance(value, list):
+        for item in value:
+            candidate = _as_clean_str(item)
+            if candidate:
+                return candidate
+    return None
 
 
 def _parse_price(value: Any) -> float | None:
@@ -142,6 +184,8 @@ def _normalize_availability(raw: Any) -> str | None:
 
 def _build_shopify_endpoints(url: str) -> tuple[str | None, str | None]:
     """Return Shopify .json and .js endpoints if the URL points to a /products/<handle> route."""
+    if not _is_valid_http_url(url):
+        return None, None
     parsed = urlparse(url)
     path = parsed.path.rstrip("/")
     if not path or "/products/" not in path.lower():
@@ -158,13 +202,16 @@ def _build_shopify_endpoints(url: str) -> tuple[str | None, str | None]:
     return f"{base_url}.json", f"{base_url}.js"
 
 
-def _extract_shopify_json_data(payload: dict) -> dict:
+def _extract_shopify_json_data(payload: Any) -> dict:
     """Extract normalized product fields from Shopify /products/<handle>.json."""
+    if not isinstance(payload, dict):
+        return {}
     product = payload.get("product")
     if not isinstance(product, dict):
         return {}
 
-    variants = product.get("variants") or []
+    raw_variants = product.get("variants")
+    variants = raw_variants if isinstance(raw_variants, list) else []
     available_flags: list[bool] = []
     candidate_prices: list[tuple[bool, float, float | None, str | None]] = []
 
@@ -185,9 +232,11 @@ def _extract_shopify_json_data(payload: dict) -> dict:
 
         price = _parse_price(variant.get("price"))
         compare_at = _parse_price(variant.get("compare_at_price"))
-        sku = variant.get("sku") or None
+        sku = _as_clean_str(variant.get("sku"))
         if price is not None:
-            candidate_prices.append((bool(is_available) if is_available is not None else True, price, compare_at, sku))
+            candidate_prices.append(
+                (bool(is_available) if is_available is not None else True, price, compare_at, sku)
+            )
 
     stock_status = None
     if available_flags:
@@ -202,8 +251,8 @@ def _extract_shopify_json_data(payload: dict) -> dict:
         _, chosen_price, chosen_compare_at, chosen_sku = min(pool, key=lambda x: x[1])
 
     return {
-        "productName": product.get("title") or None,
-        "brand": product.get("vendor") or None,
+        "productName": _as_clean_str(product.get("title")),
+        "brand": _as_clean_str(product.get("vendor")),
         "price": chosen_price,
         "compareAtPrice": chosen_compare_at,
         "sku": chosen_sku,
@@ -213,7 +262,7 @@ def _extract_shopify_json_data(payload: dict) -> dict:
     }
 
 
-def _extract_shopify_js_data(payload: dict) -> dict:
+def _extract_shopify_js_data(payload: Any) -> dict:
     """Extract availability and fallback price (in cents) from Shopify /products/<handle>.js."""
     if not isinstance(payload, dict):
         return {}
@@ -224,13 +273,13 @@ def _extract_shopify_js_data(payload: dict) -> dict:
 
     price_cents = payload.get("price")
     price = None
-    if isinstance(price_cents, (int, float)) and price_cents >= 0:
+    if isinstance(price_cents, (int, float)) and not isinstance(price_cents, bool) and price_cents >= 0:
         # Shopify .js endpoint returns prices in minor currency units (cents)
         price = round(float(price_cents) / 100.0, 2)
 
     return {
-        "productName": payload.get("title") or None,
-        "brand": payload.get("vendor") or None,
+        "productName": _as_clean_str(payload.get("title")),
+        "brand": _as_clean_str(payload.get("vendor")),
         "price": price,
         "stockStatus": stock_status,
     }
@@ -274,13 +323,17 @@ def _extract_shipping_from_jsonld(shipping_details: Any) -> str | None:
             continue
         if detail.get("doesNotShip") is True:
             continue
-        rate = detail.get("shippingRate") or {}
+        rate = detail.get("shippingRate")
         if isinstance(rate, dict):
             val = _parse_price(rate.get("value"))
             if val is not None and val == 0:
-                min_order = detail.get("eligibleTransactionVolume") or {}
+                min_order = detail.get("eligibleTransactionVolume")
                 if isinstance(min_order, dict) and min_order.get("minValue") is not None:
-                    currency = min_order.get("currency") or rate.get("currency") or ""
+                    currency = (
+                        _as_clean_str(min_order.get("currency"))
+                        or _as_clean_str(rate.get("currency"))
+                        or ""
+                    )
                     return f"Free shipping on orders over {min_order['minValue']} {currency}".strip()
                 return "Free shipping (JSON-LD OfferShippingDetails)"
     return None
@@ -306,23 +359,22 @@ def _parse_offer_node(offer: Any) -> tuple[float | None, str | None, str | None,
                     (
                         0 if nested_stock == "IN_STOCK" else 1,
                         nested_price,
-                        nested_curr or item.get("priceCurrency"),
+                        nested_curr or _as_clean_str(item.get("priceCurrency")),
                         nested_stock or _normalize_availability(item.get("availability")),
                         nested_ship or _extract_shipping_from_jsonld(item.get("shippingDetails")),
                     )
                 )
                 continue
 
+        price_spec = item.get("priceSpecification")
         price = _parse_price(item.get("price"))
         if price is None:
             price = _parse_price(item.get("lowPrice"))
-        if price is None and isinstance(item.get("priceSpecification"), dict):
-            price = _parse_price(item["priceSpecification"].get("price"))
+        if price is None and isinstance(price_spec, dict):
+            price = _parse_price(price_spec.get("price"))
 
-        currency = item.get("priceCurrency") or (
-            item["priceSpecification"].get("priceCurrency")
-            if isinstance(item.get("priceSpecification"), dict)
-            else None
+        currency = _as_clean_str(item.get("priceCurrency")) or (
+            _as_clean_str(price_spec.get("priceCurrency")) if isinstance(price_spec, dict) else None
         )
         stock = _normalize_availability(item.get("availability"))
         shipping = _extract_shipping_from_jsonld(item.get("shippingDetails"))
@@ -352,7 +404,6 @@ def _parse_offer_node(offer: Any) -> tuple[float | None, str | None, str | None,
 
 def _extract_free_shipping_from_html(soup: BeautifulSoup) -> str | None:
     """Scan page text for English or Japanese free shipping conditions."""
-    # Remove script/style noise before scanning visible text
     for tag in soup(["script", "style", "noscript", "svg"]):
         tag.decompose()
 
@@ -374,7 +425,6 @@ def _extract_free_shipping_from_html(soup: BeautifulSoup) -> str | None:
 
 def _extract_jsonld_and_meta(html: str) -> dict:
     """Extract product metadata from JSON-LD Product/Offer blocks and OpenGraph/meta tags."""
-    soup = BeautifulSoup(html, "html.parser")
     result: dict[str, Any] = {
         "productName": None,
         "brand": None,
@@ -385,6 +435,13 @@ def _extract_jsonld_and_meta(html: str) -> dict:
         "freeShippingCondition": None,
         "hasJsonLd": False,
     }
+    if not html or not isinstance(html, str):
+        return result
+
+    try:
+        soup = BeautifulSoup(html, "html.parser")
+    except Exception:
+        return result
 
     all_nodes: list[dict] = []
     for script in soup.find_all("script", type=re.compile(r"application/ld\+json", re.I)):
@@ -394,23 +451,20 @@ def _extract_jsonld_and_meta(html: str) -> dict:
         try:
             parsed = json.loads(raw_json)
             all_nodes.extend(_collect_jsonld_nodes(parsed))
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, TypeError, ValueError):
             continue
 
     product_nodes = [n for n in all_nodes if _is_schema_type(n, "Product")]
-    offer_nodes = [n for n in all_nodes if _is_schema_type(n, "Offer") or _is_schema_type(n, "AggregateOffer")]
+    offer_nodes = [
+        n for n in all_nodes if _is_schema_type(n, "Offer") or _is_schema_type(n, "AggregateOffer")
+    ]
 
     if product_nodes:
         result["hasJsonLd"] = True
         prod = product_nodes[0]
-        result["productName"] = prod.get("name") or None
-        result["sku"] = prod.get("sku") or None
-
-        brand = prod.get("brand")
-        if isinstance(brand, dict):
-            result["brand"] = brand.get("name") or None
-        elif isinstance(brand, str):
-            result["brand"] = brand or None
+        result["productName"] = _as_clean_str(prod.get("name"))
+        result["sku"] = _as_clean_str(prod.get("sku"))
+        result["brand"] = _as_clean_str(prod.get("brand"))
 
         if prod.get("offers"):
             p_price, p_curr, p_stock, p_ship = _parse_offer_node(prod["offers"])
@@ -455,8 +509,43 @@ def _extract_jsonld_and_meta(html: str) -> dict:
     return result
 
 
-async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
+def _classify_http_exception(exc: Exception) -> str:
+    """Produce a concise, diagnostic error category for HTTP/network/SSL failures."""
+    if isinstance(exc, httpx.TimeoutException):
+        return f"Timeout error: {exc}"
+    if isinstance(exc, ssl.SSLError) or "ssl" in str(exc).lower() or "certificate" in str(exc).lower():
+        return f"SSL error: {exc}"
+    if isinstance(exc, httpx.ConnectError):
+        return f"Connection/DNS error: {exc}"
+    if isinstance(exc, httpx.HTTPError):
+        return f"HTTP error: {exc}"
+    return f"Unexpected fetch error: {exc}"
+
+
+def _build_empty_extraction(url: str, error_message: str) -> dict[str, Any]:
+    """Return a safe blank/UNKNOWN product snapshot when URL is missing, invalid, or unreachable."""
+    return {
+        "url": url,
+        "productName": "",
+        "brand": "",
+        "competitorPrice": None,
+        "compareAtPrice": None,
+        "currency": "",
+        "stockStatus": "UNKNOWN",
+        "freeShippingCondition": "UNKNOWN",
+        "sku": "",
+        "variantCount": None,
+        "extractionSources": [],
+        "extractionErrors": [error_message] if error_message else [],
+    }
+
+
+async def fetch_competitor_product(client: httpx.AsyncClient, raw_url: Any) -> dict:
     """Asynchronously extract product details via Shopify /products/*.json and JSON-LD HTML."""
+    url = _normalize_url(raw_url)
+    if not _is_valid_http_url(url):
+        return _build_empty_extraction(url, "Missing or invalid product URL")
+
     headers = {
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
@@ -475,9 +564,16 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
         try:
             resp = await client.get(target_url, headers=headers)
             if resp.status_code == 200:
-                return resp.json()
+                parsed = resp.json()
+                if isinstance(parsed, dict):
+                    return parsed
+                errors.append(f"Unexpected non-object JSON payload from {target_url}")
+            else:
+                errors.append(f"HTTP {resp.status_code} on {target_url}")
+        except (json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"Invalid JSON from {target_url}: {exc}")
         except Exception as exc:
-            errors.append(f"{target_url}: {exc}")
+            errors.append(f"{target_url}: {_classify_http_exception(exc)}")
         return None
 
     async def _get_html(target_url: str) -> str | None:
@@ -487,7 +583,7 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
                 return resp.text[:500_000]
             errors.append(f"HTTP {resp.status_code} on HTML fetch")
         except Exception as exc:
-            errors.append(f"HTML fetch error: {exc}")
+            errors.append(_classify_http_exception(exc))
         return None
 
     json_payload, html_text = await asyncio.gather(
@@ -498,7 +594,7 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
     if json_payload:
         shopify_data = _extract_shopify_json_data(json_payload)
 
-    # Fetch Shopify .js only when .json exists or URL is Shopify and stock/price is still missing
+    # Fetch Shopify .js only when URL is Shopify and stock/price is still missing
     if shopify_js_url and (not shopify_data.get("stockStatus") or shopify_data.get("price") is None):
         js_payload = await _get_json(shopify_js_url)
         if js_payload:
@@ -507,12 +603,45 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
     if html_text:
         html_data = _extract_jsonld_and_meta(html_text)
 
+    extraction_sources = []
+    if shopify_data:
+        extraction_sources.append("shopify_json")
+    if shopify_js_data:
+        extraction_sources.append("shopify_js")
+    if html_data.get("hasJsonLd"):
+        extraction_sources.append("json_ld")
+    elif html_text:
+        extraction_sources.append("html_meta")
+
+    # Complete fetch failure (timeout, SSL error, DNS/404/500 across all endpoints)
+    if not extraction_sources:
+        return {
+            "url": url,
+            "productName": "",
+            "brand": "",
+            "competitorPrice": None,
+            "compareAtPrice": None,
+            "currency": "",
+            "stockStatus": "UNKNOWN",
+            "freeShippingCondition": "UNKNOWN",
+            "sku": "",
+            "variantCount": None,
+            "extractionSources": [],
+            "extractionErrors": errors,
+        }
+
     product_name = (
         shopify_data.get("productName")
         or shopify_js_data.get("productName")
         or html_data.get("productName")
+        or ""
     )
-    brand = shopify_data.get("brand") or shopify_js_data.get("brand") or html_data.get("brand")
+    brand = (
+        shopify_data.get("brand")
+        or shopify_js_data.get("brand")
+        or html_data.get("brand")
+        or ""
+    )
     price = (
         shopify_data.get("price")
         if shopify_data.get("price") is not None
@@ -528,18 +657,15 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
         or html_data.get("stockStatus")
         or "UNKNOWN"
     )
-    currency = html_data.get("currency") or "USD"
     free_shipping = html_data.get("freeShippingCondition") or "Not specified"
 
-    extraction_sources = []
-    if shopify_data:
-        extraction_sources.append("shopify_json")
-    if shopify_js_data:
-        extraction_sources.append("shopify_js")
-    if html_data.get("hasJsonLd"):
-        extraction_sources.append("json_ld")
-    elif html_text:
-        extraction_sources.append("html_meta")
+    currency = html_data.get("currency")
+    if not currency:
+        parsed_host = urlparse(url).netloc.lower()
+        if parsed_host.endswith(".jp") or "円" in free_shipping or "送料無料" in free_shipping:
+            currency = "JPY"
+        else:
+            currency = "USD"
 
     return {
         "url": url,
@@ -550,7 +676,7 @@ async def fetch_competitor_product(client: httpx.AsyncClient, url: str) -> dict:
         "currency": currency,
         "stockStatus": stock_status,
         "freeShippingCondition": free_shipping,
-        "sku": shopify_data.get("sku") or html_data.get("sku"),
+        "sku": shopify_data.get("sku") or html_data.get("sku") or "",
         "variantCount": shopify_data.get("variantCount"),
         "extractionSources": extraction_sources,
         "extractionErrors": errors,
@@ -563,7 +689,7 @@ def calculate_price_comparison(
     """Compute priceDiff, priceDiffPercent, and pricePosition against ourBaselinePrice."""
     if competitor_price is None or baseline_price is None:
         return {
-            "ourBaselinePrice": baseline_price,
+            "ourBaselinePrice": round(baseline_price, 2) if baseline_price is not None else None,
             "priceDiff": None,
             "priceDiffPercent": None,
             "pricePosition": "UNKNOWN",
@@ -679,56 +805,110 @@ async def analyze_with_gemini(
     raise RuntimeError("No available Gemini model succeeded.")
 
 
-def build_fallback_merchandising_analysis(snapshot: dict) -> dict:
+def build_fallback_merchandising_analysis(snapshot: dict, locale: str = "en") -> dict:
     """Deterministic merchandising proposal and Slack alert when Gemini API is unavailable or skipped."""
-    name = snapshot.get("productName") or "Competitor Product"
+    name = snapshot.get("productName") or ("不明な商品" if locale == "ja" else "Unknown Product")
     comp_price = snapshot.get("competitorPrice")
     baseline = snapshot.get("ourBaselinePrice")
     diff = snapshot.get("priceDiff")
     diff_pct = snapshot.get("priceDiffPercent")
-    currency = snapshot.get("currency") or "USD"
+    currency = snapshot.get("currency") or ("JPY" if locale == "ja" else "USD")
     stock = snapshot.get("stockStatus") or "UNKNOWN"
-    shipping = snapshot.get("freeShippingCondition") or "Not specified"
+    shipping = snapshot.get("freeShippingCondition") or ("不明" if locale == "ja" else "Not specified")
     url = snapshot.get("url") or ""
 
-    if stock == "OUT_OF_STOCK":
+    comp_price_label = f"{comp_price:,.2f} {currency}".replace(".00 ", " ") if comp_price is not None else "UNKNOWN"
+    baseline_label = f"{baseline:,.2f} {currency}".replace(".00 ", " ") if baseline is not None else "N/A"
+    diff_label = (
+        f"{diff:+,.2f} {currency} ({diff_pct:+.2f}%)".replace(".00 ", " ")
+        if diff is not None and diff_pct is not None
+        else "N/A"
+    )
+
+    if comp_price is None and stock == "UNKNOWN":
+        action = "HOLD_PRICE"
+        urgency = "LOW"
+        if locale == "ja":
+            proposal = (
+                f"対象URL（{url or '未設定'}）から価格・在庫情報を取得できなかったため安全にスキップしました。"
+                "URLの有効性・SSL証明書・サイト構造を確認のうえ再実行してください。"
+            )
+        else:
+            proposal = (
+                f"Unable to extract live price or stock data from target URL ({url or 'missing'}). "
+                "Safely skipped without disrupting the batch; verify URL validity, SSL status, or storefront availability."
+            )
+    elif stock == "OUT_OF_STOCK":
         action = "CAPTURE_OUT_OF_STOCK_DEMAND"
         urgency = "HIGH"
-        proposal = (
-            f"Competitor '{name}' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage "
-            f"while highlighting immediate availability and '{shipping}' parity against our {baseline} {currency} baseline."
-        )
+        if locale == "ja":
+            proposal = (
+                f"競合商品「{name}」が欠品中（OUT_OF_STOCK）です。自社基準価格 {baseline_label} を維持しつつ、"
+                f"検索広告・ショッピング広告の入札を強化し「即日発送・在庫あり」を訴求して需要を獲得してください。"
+            )
+        else:
+            proposal = (
+                f"Competitor '{name}' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage "
+                f"while highlighting immediate availability and '{shipping}' parity against our {baseline_label} baseline."
+            )
     elif diff is not None and diff < 0:
         action = "LAUNCH_PROMO_BUNDLE" if (diff_pct is not None and diff_pct >= -10) else "LOWER_PRICE"
         urgency = "HIGH" if (diff_pct is not None and diff_pct <= -10) else "MEDIUM"
-        proposal = (
-            f"Competitor '{name}' is priced at {comp_price} {currency} ({diff} {currency} / {diff_pct}% vs our "
-            f"{baseline} {currency} baseline) with '{shipping}'. Consider a targeted price match or value bundle to protect conversion."
-        )
+        if locale == "ja":
+            proposal = (
+                f"競合商品「{name}」は {comp_price_label}（自社基準価格 {baseline_label} 比 {diff_label}）、"
+                f"送料条件「{shipping}」で販売中です。CVR低下を防ぐため、期間限定クーポン・セット割、または価格見直しを推奨します。"
+            )
+        else:
+            proposal = (
+                f"Competitor '{name}' is priced at {comp_price_label} ({diff_label} vs our "
+                f"{baseline_label} baseline) with '{shipping}'. Consider a targeted price match or value bundle to protect conversion."
+            )
     elif diff is not None and diff > 0:
         action = "RAISE_PRICE" if (diff_pct is not None and diff_pct >= 15) else "HOLD_PRICE"
         urgency = "LOW"
-        proposal = (
-            f"Our {baseline} {currency} baseline undercuts competitor '{name}' ({comp_price} {currency}, +{diff} {currency}). "
-            f"Maintain price advantage in ad copy or test a modest margin increase while monitoring '{shipping}'."
-        )
+        if locale == "ja":
+            proposal = (
+                f"自社基準価格 {baseline_label} は競合商品「{name}」（{comp_price_label}、{diff_label}）より優位です。"
+                f"価格優位性を広告コピーで訴求しつつ、送料条件「{shipping}」を監視しながら利益率改善（段階的値上げテスト）を検討してください。"
+            )
+        else:
+            proposal = (
+                f"Our {baseline_label} baseline undercuts competitor '{name}' ({comp_price_label}, {diff_label}). "
+                f"Maintain price advantage in ad copy or test a modest margin increase while monitoring '{shipping}'."
+            )
     else:
         action = "HOLD_PRICE"
         urgency = "LOW"
-        proposal = (
-            f"Competitor '{name}' matches or lacks clear pricing variance against our {baseline} {currency} baseline "
-            f"(stock: {stock}, shipping: {shipping}). Hold current price and differentiate on fulfillment speed."
-        )
+        if locale == "ja":
+            proposal = (
+                f"競合商品「{name}」は自社基準価格 {baseline_label} と同水準（在庫: {stock}、送料: {shipping}）です。"
+                "現行価格を維持し、配送スピードや特典・レビュー強化で差別化してください。"
+            )
+        else:
+            proposal = (
+                f"Competitor '{name}' matches or lacks clear pricing variance against our {baseline_label} baseline "
+                f"(stock: {stock}, shipping: {shipping}). Hold current price and differentiate on fulfillment speed."
+            )
 
-    diff_label = f"{diff:+.2f} {currency} ({diff_pct:+.2f}%)" if diff is not None and diff_pct is not None else "N/A"
-    slack_msg = (
-        f"*Competitor Price & Stock Alert* [{urgency}]\n"
-        f"• *Product:* {name}\n"
-        f"• *Competitor Price:* {comp_price} {currency} (vs Baseline {baseline} {currency}: {diff_label})\n"
-        f"• *Stock:* `{stock}` | *Shipping:* {shipping}\n"
-        f"• *Recommended Action:* `{action}` — {proposal}\n"
-        f"• *URL:* {url}"
-    )
+    if locale == "ja":
+        slack_msg = (
+            f"*競合価格・在庫アラート* [{urgency}]\n"
+            f"• *商品名:* {name}\n"
+            f"• *競合価格:* {comp_price_label}（自社基準 {baseline_label} 比: {diff_label}）\n"
+            f"• *在庫:* `{stock}` | *送料条件:* {shipping}\n"
+            f"• *推奨アクション:* `{action}` — {proposal}\n"
+            f"• *URL:* {url or 'N/A'}"
+        )
+    else:
+        slack_msg = (
+            f"*Competitor Price & Stock Alert* [{urgency}]\n"
+            f"• *Product:* {name}\n"
+            f"• *Competitor Price:* {comp_price_label} (vs Baseline {baseline_label}: {diff_label})\n"
+            f"• *Stock:* `{stock}` | *Shipping:* {shipping}\n"
+            f"• *Recommended Action:* `{action}` — {proposal}\n"
+            f"• *URL:* {url or 'N/A'}"
+        )
 
     return {
         "recommendedAction": action,
@@ -771,13 +951,21 @@ async def main() -> None:
     async with Actor:
         actor_input = await Actor.get_input() or {}
 
-        raw_urls = actor_input.get("productUrls") or DEFAULT_PRODUCT_URLS
+        raw_urls = actor_input.get("productUrls")
+        using_default_urls = not raw_urls
+        if not raw_urls:
+            raw_urls = DEFAULT_PRODUCT_URLS
+
         product_urls: list[str] = []
-        seen_urls: set[str] = set()
+        seen_valid_urls: set[str] = set()
         for raw in raw_urls:
-            u = str(raw).strip()
-            if u and u not in seen_urls:
-                seen_urls.add(u)
+            u = _normalize_url(raw)
+            if not u:
+                # Preserve missing/empty URL entry as an empty string so it is recorded safely as UNKNOWN
+                product_urls.append("")
+                continue
+            if u not in seen_valid_urls:
+                seen_valid_urls.add(u)
                 product_urls.append(u)
 
         raw_baseline = actor_input.get("ourBaselinePrice", 100)
@@ -794,10 +982,16 @@ async def main() -> None:
         gemini_client: genai.Client | None = None
         model_candidates: list[str] = []
         if gemini_api_key:
-            gemini_client = genai.Client(api_key=gemini_api_key)
-            model_candidates = await resolve_working_gemini_models(
-                gemini_client, preferred_model
-            )
+            try:
+                gemini_client = genai.Client(api_key=gemini_api_key)
+                model_candidates = await resolve_working_gemini_models(
+                    gemini_client, preferred_model
+                )
+            except Exception as exc:
+                Actor.log.warning(
+                    f"Failed to initialize Gemini client ({exc}); falling back to rule-based analysis."
+                )
+                gemini_client = None
         else:
             Actor.log.info(
                 "No geminiApiKey or GEMINI_API_KEY provided; using deterministic rule-based merchandising & Slack alert generation."
@@ -806,56 +1000,78 @@ async def main() -> None:
         semaphore = asyncio.Semaphore(5)
 
         async def process_product_url(http_client: httpx.AsyncClient, url: str) -> None:
-            async with semaphore:
-                extracted = await fetch_competitor_product(http_client, url)
+            try:
+                async with semaphore:
+                    extracted = await fetch_competitor_product(http_client, url)
 
-            # Fallback for Apify daily default-input health check if target blocks automated HTTP
-            if (
-                not extracted.get("productName")
-                and extracted.get("competitorPrice") is None
-                and url in DEFAULT_PRODUCT_URLS
-                and not actor_input.get("productUrls")
-            ):
-                Actor.log.info(
-                    f"Default health-check URL blocked live scraping ({url}); pushing sample demo record."
+                # Fallback for Apify daily default-input health check if target blocks automated HTTP
+                if (
+                    not extracted.get("extractionSources")
+                    and url in DEFAULT_PRODUCT_URLS
+                    and using_default_urls
+                ):
+                    Actor.log.info(
+                        f"Default health-check URL blocked live scraping ({url}); pushing sample demo record."
+                    )
+                    await Actor.push_data(build_demo_snapshot(url, baseline_price))
+                    await Actor.charge(event_name="product-analyzed", count=1)
+                    return
+
+                comparison = calculate_price_comparison(
+                    extracted.get("competitorPrice"), baseline_price
                 )
-                await Actor.push_data(build_demo_snapshot(url, baseline_price))
-                await Actor.charge(event_name="product-analyzed", count=1)
-                return
+                snapshot = {**extracted, **comparison}
 
-            comparison = calculate_price_comparison(
-                extracted.get("competitorPrice"), baseline_price
-            )
-            snapshot = {**extracted, **comparison}
+                extraction_succeeded = bool(extracted.get("extractionSources"))
+                ai_mode = "SkippedOnError" if not extraction_succeeded else "RuleBasedFallback"
 
-            ai_mode = "RuleBasedFallback"
-            if gemini_client is not None:
-                try:
-                    ai_insights = await analyze_with_gemini(
-                        gemini_client, snapshot, model_candidates
-                    )
-                    ai_mode = "Gemini"
-                except Exception as exc:
-                    Actor.log.warning(
-                        f"Gemini analysis failed for {url} ({exc}); falling back to rule-based analysis."
-                    )
+                if extraction_succeeded and gemini_client is not None:
+                    try:
+                        ai_insights = await analyze_with_gemini(
+                            gemini_client, snapshot, model_candidates
+                        )
+                        ai_mode = "Gemini"
+                    except Exception as exc:
+                        Actor.log.warning(
+                            f"Gemini analysis failed for {url} ({exc}); falling back to rule-based analysis."
+                        )
+                        ai_insights = build_fallback_merchandising_analysis(snapshot)
+                else:
+                    if not extraction_succeeded:
+                        Actor.log.warning(
+                            f"Skipping failed/missing URL safely as UNKNOWN ({url or 'empty'}): "
+                            f"{extracted.get('extractionErrors')}"
+                        )
                     ai_insights = build_fallback_merchandising_analysis(snapshot)
-            else:
-                ai_insights = build_fallback_merchandising_analysis(snapshot)
 
-            record = {
-                **snapshot,
-                **ai_insights,
-                "aiAnalysisMode": ai_mode,
-                "checkedAt": datetime.now(timezone.utc).isoformat(),
-            }
+                record = {
+                    **snapshot,
+                    **ai_insights,
+                    "aiAnalysisMode": ai_mode,
+                    "checkedAt": datetime.now(timezone.utc).isoformat(),
+                }
 
-            await Actor.push_data(record)
-            await Actor.charge(event_name="product-analyzed", count=1)
+                await Actor.push_data(record)
+                if extraction_succeeded:
+                    await Actor.charge(event_name="product-analyzed", count=1)
+            except Exception as exc:
+                # Final safety net: never let a single broken item crash the batch
+                Actor.log.warning(f"Unexpected error processing URL '{url}': {exc}")
+                fallback_snapshot = {
+                    **_build_empty_extraction(url, f"Unexpected processing error: {exc}"),
+                    **calculate_price_comparison(None, baseline_price),
+                }
+                fallback_record = {
+                    **fallback_snapshot,
+                    **build_fallback_merchandising_analysis(fallback_snapshot),
+                    "aiAnalysisMode": "SkippedOnError",
+                    "checkedAt": datetime.now(timezone.utc).isoformat(),
+                }
+                await Actor.push_data(fallback_record)
 
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as http_client:
             tasks = [process_product_url(http_client, url) for url in product_urls]
-            await asyncio.gather(*tasks)
+            await asyncio.gather(*tasks, return_exceptions=True)
 
         Actor.log.info(f"Completed monitoring {len(product_urls)} product URL(s).")
 

@@ -1,0 +1,61 @@
+﻿url,productName,brand,competitorPrice,compareAtPrice,currency,ourBaselinePrice,priceDiff,priceDiffPercent,pricePosition,stockStatus,freeShippingCondition,sku,variantCount,extractionSources,recommendedAction,urgencyLevel,merchandisingProposal,slackAlertMessage,aiAnalysisMode,checkedAt
+https://allbirds.example.com/products/mens-tree-runners,Men's Tree Runners,Allbirds,98.0,110.0,USD,100.0,-2.0,-2.0,COMPETITOR_CHEAPER,IN_STOCK,Free shipping on orders over $75,AB-MTR-BLK10,14,"shopify_json,json_ld",LAUNCH_PROMO_BUNDLE,MEDIUM,Competitor 'Men's Tree Runners' is priced at 98 USD (-2 USD (-2.00%) vs our 100 USD baseline) with 'Free shipping on orders over $75'. Consider a targeted price match or value bundle to protect conversion.,"*Competitor Price & Stock Alert* [MEDIUM]
+• *Product:* Men's Tree Runners
+• *Competitor Price:* 98 USD (vs Baseline 100 USD: -2 USD (-2.00%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $75
+• *Recommended Action:* `LAUNCH_PROMO_BUNDLE` — Competitor 'Men's Tree Runners' is priced at 98 USD (-2 USD (-2.00%) vs our 100 USD baseline) with 'Free shipping on orders over $75'. Consider a targeted price match or value bundle to protect conversion.
+• *URL:* https://allbirds.example.com/products/mens-tree-runners",SampleShowcase,2026-11-29T07:24:38+00:00
+https://hydrogear.example.com/products/insulated-flask-32oz,Wide Mouth Insulated Flask 32 oz,HydroGear,39.95,44.95,USD,45.0,-5.05,-11.22,COMPETITOR_CHEAPER,OUT_OF_STOCK,Free shipping on orders over $50,HG-FLK-32-OBS,9,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,Competitor 'Wide Mouth Insulated Flask 32 oz' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free shipping on orders over $50' parity against our 45 USD baseline.,"*Competitor Price & Stock Alert* [HIGH]
+• *Product:* Wide Mouth Insulated Flask 32 oz
+• *Competitor Price:* 39.95 USD (vs Baseline 45 USD: -5.05 USD (-11.22%))
+• *Stock:* `OUT_OF_STOCK` | *Shipping:* Free shipping on orders over $50
+• *Recommended Action:* `CAPTURE_OUT_OF_STOCK_DEMAND` — Competitor 'Wide Mouth Insulated Flask 32 oz' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free shipping on orders over $50' parity against our 45 USD baseline.
+• *URL:* https://hydrogear.example.com/products/insulated-flask-32oz",SampleShowcase,2026-11-29T07:24:38+00:00
+https://fellow-brew.example.com/products/stagg-ekg-electric-kettle,Precision Pour-Over Electric Kettle 0.9L,FellowBrew,195.0,,USD,165.0,30.0,18.18,COMPETITOR_HIGHER,IN_STOCK,Free standard shipping on all orders,FB-EKG-MATBLK,4,"shopify_json,json_ld",RAISE_PRICE,LOW,"Our 165 USD baseline undercuts competitor 'Precision Pour-Over Electric Kettle 0.9L' (195 USD, +30 USD (+18.18%)). Maintain price advantage in ad copy or test a modest margin increase while monitoring 'Free standard shipping on all orders'.","*Competitor Price & Stock Alert* [LOW]
+• *Product:* Precision Pour-Over Electric Kettle 0.9L
+• *Competitor Price:* 195 USD (vs Baseline 165 USD: +30 USD (+18.18%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free standard shipping on all orders
+• *Recommended Action:* `RAISE_PRICE` — Our 165 USD baseline undercuts competitor 'Precision Pour-Over Electric Kettle 0.9L' (195 USD, +30 USD (+18.18%)). Maintain price advantage in ad copy or test a modest margin increase while monitoring 'Free standard shipping on all orders'.
+• *URL:* https://fellow-brew.example.com/products/stagg-ekg-electric-kettle",SampleShowcase,2026-11-29T07:24:38+00:00
+https://peakpack.example.com/products/everyday-travel-backpack-20l,Everyday Travel Backpack 20L,PeakPack,219.0,259.0,USD,250.0,-31.0,-12.4,COMPETITOR_CHEAPER,IN_STOCK,Free shipping on orders over $99,PP-BP20-ASH,5,"shopify_json,json_ld",LOWER_PRICE,HIGH,Competitor 'Everyday Travel Backpack 20L' is priced at 219 USD (-31 USD (-12.40%) vs our 250 USD baseline) with 'Free shipping on orders over $99'. Consider a targeted price match or value bundle to protect conversion.,"*Competitor Price & Stock Alert* [HIGH]
+• *Product:* Everyday Travel Backpack 20L
+• *Competitor Price:* 219 USD (vs Baseline 250 USD: -31 USD (-12.40%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $99
+• *Recommended Action:* `LOWER_PRICE` — Competitor 'Everyday Travel Backpack 20L' is priced at 219 USD (-31 USD (-12.40%) vs our 250 USD baseline) with 'Free shipping on orders over $99'. Consider a targeted price match or value bundle to protect conversion.
+• *URL:* https://peakpack.example.com/products/everyday-travel-backpack-20l",SampleShowcase,2026-11-29T07:24:38+00:00
+https://glowlab.example.com/products/niacinamide-barrier-cream,Niacinamide 10% Barrier Repair Cream 50ml,GlowLab Skincare,38.0,42.0,USD,38.0,0.0,0.0,EQUAL,IN_STOCK,Free shipping on orders over $40,GL-NBC-50,2,json_ld,HOLD_PRICE,LOW,"Competitor 'Niacinamide 10% Barrier Repair Cream 50ml' matches or lacks clear pricing variance against our 38 USD baseline (stock: IN_STOCK, shipping: Free shipping on orders over $40). Hold current price and differentiate on fulfillment speed.","*Competitor Price & Stock Alert* [LOW]
+• *Product:* Niacinamide 10% Barrier Repair Cream 50ml
+• *Competitor Price:* 38 USD (vs Baseline 38 USD: +0 USD (+0.00%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $40
+• *Recommended Action:* `HOLD_PRICE` — Competitor 'Niacinamide 10% Barrier Repair Cream 50ml' matches or lacks clear pricing variance against our 38 USD baseline (stock: IN_STOCK, shipping: Free shipping on orders over $40). Hold current price and differentiate on fulfillment speed.
+• *URL:* https://glowlab.example.com/products/niacinamide-barrier-cream",SampleShowcase,2026-11-29T07:24:38+00:00
+https://ergodesk.example.com/products/dual-motor-standing-desk-frame,Dual-Motor Standing Desk Frame Pro,ErgoDesk Studio,349.0,429.0,USD,399.0,-50.0,-12.53,COMPETITOR_CHEAPER,OUT_OF_STOCK,Free US shipping,ED-FRM-PRO-BLK,3,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,Competitor 'Dual-Motor Standing Desk Frame Pro' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free US shipping' parity against our 399 USD baseline.,"*Competitor Price & Stock Alert* [HIGH]
+• *Product:* Dual-Motor Standing Desk Frame Pro
+• *Competitor Price:* 349 USD (vs Baseline 399 USD: -50 USD (-12.53%))
+• *Stock:* `OUT_OF_STOCK` | *Shipping:* Free US shipping
+• *Recommended Action:* `CAPTURE_OUT_OF_STOCK_DEMAND` — Competitor 'Dual-Motor Standing Desk Frame Pro' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free US shipping' parity against our 399 USD baseline.
+• *URL:* https://ergodesk.example.com/products/dual-motor-standing-desk-frame",SampleShowcase,2026-11-29T07:24:38+00:00
+https://soundcraft.example.com/products/anc-wireless-earbuds-v2,Active Noise Cancelling Wireless Earbuds V2,SoundCraft Audio,129.0,159.0,USD,149.0,-20.0,-13.42,COMPETITOR_CHEAPER,IN_STOCK,Free 2-day shipping on all orders,SC-ANC-V2-WHT,3,"shopify_json,json_ld",LOWER_PRICE,HIGH,Competitor 'Active Noise Cancelling Wireless Earbuds V2' is priced at 129 USD (-20 USD (-13.42%) vs our 149 USD baseline) with 'Free 2-day shipping on all orders'. Consider a targeted price match or value bundle to protect conversion.,"*Competitor Price & Stock Alert* [HIGH]
+• *Product:* Active Noise Cancelling Wireless Earbuds V2
+• *Competitor Price:* 129 USD (vs Baseline 149 USD: -20 USD (-13.42%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free 2-day shipping on all orders
+• *Recommended Action:* `LOWER_PRICE` — Competitor 'Active Noise Cancelling Wireless Earbuds V2' is priced at 129 USD (-20 USD (-13.42%) vs our 149 USD baseline) with 'Free 2-day shipping on all orders'. Consider a targeted price match or value bundle to protect conversion.
+• *URL:* https://soundcraft.example.com/products/anc-wireless-earbuds-v2",SampleShowcase,2026-11-29T07:24:38+00:00
+https://purematcha.example.com/products/ceremonial-matcha-tin-60g,Organic Ceremonial Grade Matcha Tin 60g,PureMatcha Co.,46.0,,USD,39.0,7.0,17.95,COMPETITOR_HIGHER,IN_STOCK,Free shipping on orders over $60,PM-CER-60G,2,json_ld,RAISE_PRICE,LOW,"Our 39 USD baseline undercuts competitor 'Organic Ceremonial Grade Matcha Tin 60g' (46 USD, +7 USD (+17.95%)). Maintain price advantage in ad copy or test a modest margin increase while monitoring 'Free shipping on orders over $60'.","*Competitor Price & Stock Alert* [LOW]
+• *Product:* Organic Ceremonial Grade Matcha Tin 60g
+• *Competitor Price:* 46 USD (vs Baseline 39 USD: +7 USD (+17.95%))
+• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $60
+• *Recommended Action:* `RAISE_PRICE` — Our 39 USD baseline undercuts competitor 'Organic Ceremonial Grade Matcha Tin 60g' (46 USD, +7 USD (+17.95%)). Maintain price advantage in ad copy or test a modest margin increase while monitoring 'Free shipping on orders over $60'.
+• *URL:* https://purematcha.example.com/products/ceremonial-matcha-tin-60g",SampleShowcase,2026-11-29T07:24:38+00:00
+https://linenhome.example.com/products/french-flax-duvet-cover-queen,French Flax Linen Duvet Cover Set (Queen),LinenHome Collective,245.0,280.0,USD,260.0,-15.0,-5.77,COMPETITOR_CHEAPER,IN_STOCK,Complimentary standard shipping on orders over $150,LH-FLX-QN-OAT,10,"shopify_json,json_ld",LAUNCH_PROMO_BUNDLE,MEDIUM,Competitor 'French Flax Linen Duvet Cover Set (Queen)' is priced at 245 USD (-15 USD (-5.77%) vs our 260 USD baseline) with 'Complimentary standard shipping on orders over $150'. Consider a targeted price match or value bundle to protect conversion.,"*Competitor Price & Stock Alert* [MEDIUM]
+• *Product:* French Flax Linen Duvet Cover Set (Queen)
+• *Competitor Price:* 245 USD (vs Baseline 260 USD: -15 USD (-5.77%))
+• *Stock:* `IN_STOCK` | *Shipping:* Complimentary standard shipping on orders over $150
+• *Recommended Action:* `LAUNCH_PROMO_BUNDLE` — Competitor 'French Flax Linen Duvet Cover Set (Queen)' is priced at 245 USD (-15 USD (-5.77%) vs our 260 USD baseline) with 'Complimentary standard shipping on orders over $150'. Consider a targeted price match or value bundle to protect conversion.
+• *URL:* https://linenhome.example.com/products/french-flax-duvet-cover-queen",SampleShowcase,2026-11-29T07:24:38+00:00
+https://trailforge.example.com/products/merino-wool-base-layer-top,200g Merino Wool Half-Zip Base Layer,TrailForge Outdoors,115.0,130.0,USD,110.0,5.0,4.55,COMPETITOR_HIGHER,OUT_OF_STOCK,Free shipping on orders over $100,TF-MRN-HZ-M,8,"shopify_json,shopify_js,json_ld",CAPTURE_OUT_OF_STOCK_DEMAND,HIGH,Competitor '200g Merino Wool Half-Zip Base Layer' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free shipping on orders over $100' parity against our 110 USD baseline.,"*Competitor Price & Stock Alert* [HIGH]
+• *Product:* 200g Merino Wool Half-Zip Base Layer
+• *Competitor Price:* 115 USD (vs Baseline 110 USD: +5 USD (+4.55%))
+• *Stock:* `OUT_OF_STOCK` | *Shipping:* Free shipping on orders over $100
+• *Recommended Action:* `CAPTURE_OUT_OF_STOCK_DEMAND` — Competitor '200g Merino Wool Half-Zip Base Layer' is currently OUT_OF_STOCK. Increase paid search and shopping bid coverage while highlighting immediate availability and 'Free shipping on orders over $100' parity against our 110 USD baseline.
+• *URL:* https://trailforge.example.com/products/merino-wool-base-layer-top",SampleShowcase,2026-11-29T07:24:38+00:00
