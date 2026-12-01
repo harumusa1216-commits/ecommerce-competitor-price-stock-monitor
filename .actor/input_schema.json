@@ -9,10 +9,10 @@
       "description": "List of competitor e-commerce product URLs to monitor (supports Shopify /products/* URLs and any store with Schema.org Product/Offer JSON-LD).",
       "editor": "stringList",
       "default": [
-        "https://allbirds.com/products/mens-tree-runners"
+        "https://www.logitech.com/en-us/shop/p/mx-master-3s"
       ],
       "prefill": [
-        "https://allbirds.com/products/mens-tree-runners"
+        "https://www.logitech.com/en-us/shop/p/mx-master-3s"
       ]
     },
     "ourBaselinePrice": {

@@ -1,6 +1,6 @@
 # E-Commerce Competitor Price & Stock Monitor (Shopify + JSON-LD + AI Alerts)
 
-No API key required for price & stock tracking. Leave the default Allbirds URL and click Start to verify output in under 15 seconds (`~$0.002` per URL).
+No API key required for price & stock tracking. Leave the default Logitech MX Master 3S URL and click Start to verify output in under 15 seconds (`~$0.002` per URL).
 
 Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-shipping thresholds across Shopify and Schema.org JSON-LD product pages using lightweight HTTP requests—no headless browser needed.
 
@@ -12,35 +12,35 @@ Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-s
 
 | Product (`productName`) | Price | Stock (`stockStatus`) | Shipping | Action (`recommendedAction`) |
 | :--- | :--- | :--- | :--- | :--- |
-| Men's Tree Runners | `$98.00` (`-2.0%`) | `IN_STOCK` | Free shipping on orders over $75 | `LAUNCH_PROMO_BUNDLE` |
+| MX Master 3S Bluetooth Edition | `$89.99` (`-10.01%`) | `IN_STOCK` | Free shipping | `LOWER_PRICE` |
 | Wireless Earbuds Pro | `$79.00` (`-15.0%`) | `OUT_OF_STOCK` | Free shipping on orders over $50 | `CAPTURE_OUT_OF_STOCK_DEMAND` |
 
 ## Sample Output (1 Dataset Record)
 
 ```json
 {
-  "url": "https://allbirds.com/products/mens-tree-runners",
-  "productName": "Men's Tree Runners",
-  "brand": "Allbirds",
-  "competitorPrice": 98.0,
-  "compareAtPrice": 110.0,
+  "url": "https://www.logitech.com/en-us/shop/p/mx-master-3s",
+  "productName": "MX Master 3S Bluetooth Edition",
+  "brand": "Logitech",
+  "competitorPrice": 89.99,
+  "compareAtPrice": null,
   "currency": "USD",
   "stockStatus": "IN_STOCK",
-  "freeShippingCondition": "Free shipping on orders over $75",
-  "sku": "A10012",
-  "variantCount": 8,
-  "extractionSources": ["shopify_json", "json_ld"],
+  "freeShippingCondition": "Free shipping",
+  "sku": "",
+  "variantCount": null,
+  "extractionSources": ["json_ld"],
   "extractionErrors": [],
   "ourBaselinePrice": 100.0,
-  "priceDiff": -2.0,
-  "priceDiffPercent": -2.0,
+  "priceDiff": -10.01,
+  "priceDiffPercent": -10.01,
   "pricePosition": "COMPETITOR_CHEAPER",
-  "recommendedAction": "LAUNCH_PROMO_BUNDLE",
-  "urgencyLevel": "MEDIUM",
-  "merchandisingProposal": "Competitor 'Men's Tree Runners' is priced at 98 USD (-2 USD (-2.00%) vs our 100 USD baseline) with 'Free shipping on orders over $75'. Consider a targeted price match or value bundle to protect conversion.",
-  "slackAlertMessage": "*Competitor Price & Stock Alert* [MEDIUM]\n• *Product:* Men's Tree Runners\n• *Competitor Price:* 98 USD (vs Baseline 100 USD: -2 USD (-2.00%))\n• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $75\n• *Recommended Action:* `LAUNCH_PROMO_BUNDLE`",
+  "recommendedAction": "LOWER_PRICE",
+  "urgencyLevel": "HIGH",
+  "merchandisingProposal": "Competitor 'MX Master 3S Bluetooth Edition' is priced at 89.99 USD (-10.01 USD (-10.01%) vs our 100 USD baseline) with 'Free shipping'. Consider a targeted price match or value bundle to protect conversion.",
+  "slackAlertMessage": "*Competitor Price & Stock Alert* [HIGH]\n• *Product:* MX Master 3S Bluetooth Edition\n• *Competitor Price:* 89.99 USD (vs Baseline 100 USD: -10.01 USD (-10.01%))\n• *Stock:* `IN_STOCK` | *Shipping:* Free shipping\n• *Recommended Action:* `LOWER_PRICE` — Competitor 'MX Master 3S Bluetooth Edition' is priced at 89.99 USD (-10.01 USD (-10.01%) vs our 100 USD baseline) with 'Free shipping'. Consider a targeted price match or value bundle to protect conversion.\n• *URL:* https://www.logitech.com/en-us/shop/p/mx-master-3s",
   "aiAnalysisMode": "RuleBasedFallback",
-  "checkedAt": "2026-11-30T15:30:00+00:00"
+  "checkedAt": "2026-12-02T01:30:00+00:00"
 }
 ```
 
@@ -67,7 +67,7 @@ Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-s
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `productUrls` | `string[]` | `["https://allbirds.com/products/mens-tree-runners"]` | List of competitor product URLs (Shopify `/products/*` or any JSON-LD store). |
+| `productUrls` | `string[]` | `["https://www.logitech.com/en-us/shop/p/mx-master-3s"]` | List of competitor product URLs (Shopify `/products/*` or any JSON-LD store). |
 | `ourBaselinePrice` | `integer` | `100` | Your baseline product price for computing `priceDiff` and `priceDiffPercent`. |
 | `geminiApiKey` | `string` (secret) | `""` | Optional (only needed for AI merchandising alerts — leave blank for price & stock tracking). |
 | `geminiModel` | `string` | `""` | Optional Gemini model override (defaults to `gemini-2.5-flash`). |

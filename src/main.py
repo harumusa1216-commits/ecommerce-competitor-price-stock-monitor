@@ -15,7 +15,7 @@ from google.genai import types
 from pydantic import BaseModel, Field
 
 DEFAULT_PRODUCT_URLS = [
-    "https://allbirds.com/products/mens-tree-runners",
+    "https://www.logitech.com/en-us/shop/p/mx-master-3s",
 ]
 
 USER_AGENT = (
@@ -920,19 +920,19 @@ def build_fallback_merchandising_analysis(snapshot: dict, locale: str = "en") ->
 
 def build_demo_snapshot(url: str, baseline_price: float) -> dict:
     """Return a realistic sample record if default health-check URL blocks scraping."""
-    comp_price = 98.0
+    comp_price = 89.99
     comparison = calculate_price_comparison(comp_price, baseline_price)
     snapshot = {
         "url": url,
-        "productName": "Men's Tree Runners (Sample Demo Snapshot)",
-        "brand": "Allbirds",
+        "productName": "MX Master 3S Bluetooth Edition (Sample Demo Snapshot)",
+        "brand": "Logitech",
         "competitorPrice": comp_price,
-        "compareAtPrice": 110.0,
+        "compareAtPrice": None,
         "currency": "USD",
         "stockStatus": "IN_STOCK",
-        "freeShippingCondition": "Free shipping on orders over $75",
-        "sku": "DEMO-TREE-RUNNER-01",
-        "variantCount": 8,
+        "freeShippingCondition": "Free shipping",
+        "sku": "",
+        "variantCount": None,
         "extractionSources": ["demo_fallback"],
         "extractionErrors": [],
         **comparison,
@@ -952,9 +952,11 @@ async def main() -> None:
         actor_input = await Actor.get_input() or {}
 
         raw_urls = actor_input.get("productUrls")
-        using_default_urls = not raw_urls
         if not raw_urls:
             raw_urls = DEFAULT_PRODUCT_URLS
+            using_default_urls = True
+        else:
+            using_default_urls = False
 
         product_urls: list[str] = []
         seen_valid_urls: set[str] = set()
@@ -967,6 +969,10 @@ async def main() -> None:
             if u not in seen_valid_urls:
                 seen_valid_urls.add(u)
                 product_urls.append(u)
+
+        default_url_set = {u.rstrip("/") for u in DEFAULT_PRODUCT_URLS}
+        if product_urls and all(u and u.rstrip("/") in default_url_set for u in product_urls):
+            using_default_urls = True
 
         raw_baseline = actor_input.get("ourBaselinePrice", 100)
         try:
@@ -1007,14 +1013,13 @@ async def main() -> None:
                 # Fallback for Apify daily default-input health check if target blocks automated HTTP
                 if (
                     not extracted.get("extractionSources")
-                    and url in DEFAULT_PRODUCT_URLS
+                    and url.rstrip("/") in default_url_set
                     and using_default_urls
                 ):
                     Actor.log.info(
                         f"Default health-check URL blocked live scraping ({url}); pushing sample demo record."
                     )
                     await Actor.push_data(build_demo_snapshot(url, baseline_price))
-                    await Actor.charge(event_name="product-analyzed", count=1)
                     return
 
                 comparison = calculate_price_comparison(

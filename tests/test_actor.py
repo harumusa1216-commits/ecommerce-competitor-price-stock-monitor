@@ -8,6 +8,7 @@ import httpx
 import pytest
 
 from src.main import (
+    DEFAULT_PRODUCT_URLS,
     _build_shopify_endpoints,
     _extract_jsonld_and_meta,
     _normalize_availability,
@@ -453,3 +454,166 @@ def test_sample_csv_generation_has_utf8_bom_and_10_rows(tmp_path: Path):
             assert all(row["productName"] for row in rows)
             assert all(row["stockStatus"] in ("IN_STOCK", "OUT_OF_STOCK") for row in rows)
             assert all(row["slackAlertMessage"] for row in rows)
+
+
+def _run_main_with_mock_http(mock_input: dict, handler):
+    """Run main() with a mocked Actor and httpx transport, returning (pushed_records, charged_calls)."""
+    pushed_records: list[dict] = []
+    charged_calls: list[tuple[str, int]] = []
+    mock_transport = httpx.MockTransport(handler)
+    real_async_client = httpx.AsyncClient
+
+    def patched_async_client(*args, **kwargs):
+        kwargs["transport"] = mock_transport
+        return real_async_client(*args, **kwargs)
+
+    class DummyActor:
+        log = MagicMock()
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            return False
+
+        async def get_input(self):
+            return mock_input
+
+        async def push_data(self, record: dict) -> None:
+            pushed_records.append(record)
+
+        async def charge(self, *, event_name: str, count: int = 1) -> None:
+            charged_calls.append((event_name, count))
+
+    return pushed_records, charged_calls, DummyActor(), patched_async_client
+
+
+def test_default_url_is_logitech_and_not_shopify_endpoint():
+    assert DEFAULT_PRODUCT_URLS == ["https://www.logitech.com/en-us/shop/p/mx-master-3s"]
+    assert _build_shopify_endpoints(DEFAULT_PRODUCT_URLS[0]) == (None, None)
+
+
+@pytest.mark.asyncio
+async def test_main_prefill_default_url_fallback_is_non_charged():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, text="Too Many Requests")
+
+    mock_input = {
+        "productUrls": [DEFAULT_PRODUCT_URLS[0]],
+        "ourBaselinePrice": 100,
+    }
+    pushed_records, charged_calls, dummy_actor, patched_client = _run_main_with_mock_http(
+        mock_input, handler
+    )
+    with (
+        patch("src.main.Actor", new=dummy_actor),
+        patch("src.main.httpx.AsyncClient", side_effect=patched_client),
+    ):
+        await main()
+
+    assert len(pushed_records) == 1
+    rec = pushed_records[0]
+    assert rec["isDemoData"] is True
+    assert rec["extractionSources"] == ["demo_fallback"]
+    assert rec["brand"] == "Logitech"
+    assert rec["competitorPrice"] == 89.99
+    assert rec["stockStatus"] == "IN_STOCK"
+    assert charged_calls == []
+
+
+@pytest.mark.asyncio
+async def test_main_empty_input_default_url_fallback_is_non_charged():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, text="Too Many Requests")
+
+    pushed_records, charged_calls, dummy_actor, patched_client = _run_main_with_mock_http(
+        {}, handler
+    )
+    with (
+        patch("src.main.Actor", new=dummy_actor),
+        patch("src.main.httpx.AsyncClient", side_effect=patched_client),
+    ):
+        await main()
+
+    assert len(pushed_records) == 1
+    assert pushed_records[0]["isDemoData"] is True
+    assert charged_calls == []
+
+
+@pytest.mark.asyncio
+async def test_main_prefill_default_url_live_success_charges_once():
+    html = """
+    <html>
+      <head>
+        <script type="application/ld+json">
+          {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": "MX Master 3S Bluetooth Edition",
+            "brand": {"@type": "Brand", "name": "Logitech"},
+            "offers": {
+              "@type": "Offer",
+              "price": "89.99",
+              "priceCurrency": "USD",
+              "availability": "https://schema.org/InStock"
+            }
+          }
+        </script>
+      </head>
+      <body><div>Free shipping</div></body>
+    </html>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=html)
+
+    mock_input = {
+        "productUrls": [DEFAULT_PRODUCT_URLS[0]],
+        "ourBaselinePrice": 100,
+    }
+    pushed_records, charged_calls, dummy_actor, patched_client = _run_main_with_mock_http(
+        mock_input, handler
+    )
+    with (
+        patch("src.main.Actor", new=dummy_actor),
+        patch("src.main.httpx.AsyncClient", side_effect=patched_client),
+    ):
+        await main()
+
+    assert len(pushed_records) == 1
+    rec = pushed_records[0]
+    assert "isDemoData" not in rec
+    assert rec["extractionSources"] == ["json_ld"]
+    assert rec["extractionErrors"] == []
+    assert rec["competitorPrice"] == 89.99
+    assert rec["recommendedAction"] == "LOWER_PRICE"
+    assert rec["urgencyLevel"] == "HIGH"
+    assert charged_calls == [("product-analyzed", 1)]
+
+
+@pytest.mark.asyncio
+async def test_main_mixed_default_and_custom_url_does_not_trigger_demo_fallback():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, text="Too Many Requests")
+
+    mock_input = {
+        "productUrls": [
+            DEFAULT_PRODUCT_URLS[0],
+            "https://custom.example.com/item",
+        ],
+        "ourBaselinePrice": 100,
+    }
+    pushed_records, charged_calls, dummy_actor, patched_client = _run_main_with_mock_http(
+        mock_input, handler
+    )
+    with (
+        patch("src.main.Actor", new=dummy_actor),
+        patch("src.main.httpx.AsyncClient", side_effect=patched_client),
+    ):
+        await main()
+
+    assert len(pushed_records) == 2
+    assert all("isDemoData" not in r for r in pushed_records)
+    assert all(r["aiAnalysisMode"] == "SkippedOnError" for r in pushed_records)
+    assert all(r["stockStatus"] == "UNKNOWN" for r in pushed_records)
+    assert charged_calls == []
