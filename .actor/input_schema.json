@@ -25,9 +25,9 @@
       "minimum": 0
     },
     "geminiApiKey": {
-      "title": "Gemini API Key (Optional - BYOK)",
+      "title": "Gemini API Key (Optional)",
       "type": "string",
-      "description": "Google Gemini API key for AI merchandising proposals and Slack alert generation. Falls back to GEMINI_API_KEY environment variable if omitted.",
+      "description": "Optional (only needed for AI merchandising alerts — leave blank for price & stock tracking). Falls back to GEMINI_API_KEY environment variable or deterministic rule-based alerts if omitted.",
       "editor": "textfield",
       "isSecret": true
     },

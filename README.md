@@ -1,10 +1,12 @@
 # E-Commerce Competitor Price & Stock Monitor (Shopify + JSON-LD + AI Alerts)
 
+No API key required for price & stock tracking. Leave the default Allbirds URL and click Start to verify output in under 15 seconds (`~$0.002` per URL).
+
 Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-shipping thresholds across Shopify and Schema.org JSON-LD product pages using lightweight HTTP requests—no headless browser needed.
 
-- **Pricing & Quick-Test Cost:** `$2.00 / 1,000 products` (roughly **`$0.002` per URL**; a 10-URL batch costs about `$0.02`, easily covered by Apify's `$5` monthly free credit).
-- **Zero-Setup Default Test:** Leave `geminiApiKey` blank and click **Start** to test the default 1 URL in **under 15 seconds** using the built-in rule-based recommendation engine.
-- **No Charge on Failures:** Unreachable, timed-out, or blocked URLs are safely logged as `UNKNOWN` and **never charged**.
+- **Pricing & Quick-Test Cost:** `$2.00 / 1,000 products` (`~$0.002` per URL; a 10-URL batch costs about `$0.02`, easily covered by Apify's `$5` monthly free credit).
+- **Zero-Setup Default Test:** Leave `geminiApiKey` blank and click **Start** to run with the built-in rule-based recommendation engine.
+- **No Charge on Failures:** Unreachable, timed-out, or blocked URLs are logged as `UNKNOWN` and **never charged**.
 
 ## Quick Output Preview
 
@@ -67,7 +69,7 @@ Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-s
 | :--- | :--- | :--- | :--- |
 | `productUrls` | `string[]` | `["https://allbirds.com/products/mens-tree-runners"]` | List of competitor product URLs (Shopify `/products/*` or any JSON-LD store). |
 | `ourBaselinePrice` | `integer` | `100` | Your baseline product price for computing `priceDiff` and `priceDiffPercent`. |
-| `geminiApiKey` | `string` (secret) | `""` | Optional Google Gemini API key (BYOK). Falls back to rule-based alerts if omitted. |
+| `geminiApiKey` | `string` (secret) | `""` | Optional (only needed for AI merchandising alerts — leave blank for price & stock tracking). |
 | `geminiModel` | `string` | `""` | Optional Gemini model override (defaults to `gemini-2.5-flash`). |
 
 ---
