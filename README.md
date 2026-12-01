@@ -1,47 +1,19 @@
 # E-Commerce Competitor Price & Stock Monitor (Shopify + JSON-LD + AI Alerts)
 
-Monitors Shopify and JSON-LD product pages using lightweight HTTP requests (no headless browser) to track price drops, stock changes, and shipping thresholds, with optional AI merchandising alerts.
+Track competitor prices, stock changes (`IN_STOCK` / `OUT_OF_STOCK`), and free-shipping thresholds across Shopify and Schema.org JSON-LD product pages using lightweight HTTP requests—no headless browser needed.
 
-Pricing starts at $2.00 per 1,000 products (down to $1.00/1,000 on higher Apify plans). A 10-product test run costs roughly $0.02, which fits easily within Apify's $5 monthly free credit.
+- **Pricing & Quick-Test Cost:** `$2.00 / 1,000 products` (roughly **`$0.002` per URL**; a 10-URL batch costs about `$0.02`, easily covered by Apify's `$5` monthly free credit).
+- **Zero-Setup Default Test:** Leave `geminiApiKey` blank and click **Start** to test the default 1 URL in **under 15 seconds** using the built-in rule-based recommendation engine.
+- **No Charge on Failures:** Unreachable, timed-out, or blocked URLs are safely logged as `UNKNOWN` and **never charged**.
 
 ## Quick Output Preview
 
 | Product (`productName`) | Price | Stock (`stockStatus`) | Shipping | Action (`recommendedAction`) |
 | :--- | :--- | :--- | :--- | :--- |
-| Men's Tree Runners | $98.00 (-2.0%) | `IN_STOCK` | Free over $75 | `LAUNCH_PROMO_BUNDLE` |
-| Wireless Earbuds Pro | $79.00 (-15.0%) | `OUT_OF_STOCK` | Free over $50 | `CAPTURE_OUT_OF_STOCK_DEMAND` |
+| Men's Tree Runners | `$98.00` (`-2.0%`) | `IN_STOCK` | Free shipping on orders over $75 | `LAUNCH_PROMO_BUNDLE` |
+| Wireless Earbuds Pro | `$79.00` (`-15.0%`) | `OUT_OF_STOCK` | Free shipping on orders over $50 | `CAPTURE_OUT_OF_STOCK_DEMAND` |
 
----
-
-## Key Features
-
-1. **Dual-Engine Product Extraction (Shopify JSON + Schema.org JSON-LD)**
-   - **Shopify `/products/*.json` (and `.js` availability fallback)**: Automatically probes Shopify product JSON endpoints to extract product title, brand, SKU, variant count, price, `compareAtPrice`, and stock status.
-   - **Schema.org JSON-LD (`Product` / `Offer` / `AggregateOffer`) + OpenGraph Fallback**: Works across non-Shopify storefronts by parsing `<script type="application/ld+json">` blocks and meta tags.
-2. **Accurate Stock & Free Shipping Intelligence**
-   - Normalizes inventory into `IN_STOCK`, `OUT_OF_STOCK`, or `UNKNOWN`.
-   - Extracts free shipping conditions from JSON-LD `OfferShippingDetails` and English/Japanese storefront shipping banners (e.g., `"Free shipping on orders over $75"`, `"5,000円以上で送料無料"`).
-3. **Baseline Price Gap Calculation**
-   - Compares each competitor's live price against your `ourBaselinePrice` and outputs `priceDiff`, `priceDiffPercent`, and `pricePosition` (`COMPETITOR_CHEAPER`, `COMPETITOR_HIGHER`, `EQUAL`, `UNKNOWN`).
-4. **Gemini 2.5 Flash Merchandising & Slack Alerts (with Built-In Fallback)**
-   - Outputs structured recommendations (`recommendedAction`, `urgencyLevel`, `merchandisingProposal`, and `slackAlertMessage`) via `gemini-2.5-flash` (with automatic model fallback and rule-based fallback if no API key is supplied).
-5. **Fast, Low-Cost, Browserless Architecture**
-   - Runs purely on asynchronous `httpx` requests without launching heavy headless browsers, keeping Apify compute usage ultra-low.
-
----
-
-## Input Parameters
-
-| Field | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `productUrls` | `string[]` | `["https://allbirds.com/products/mens-tree-runners"]` | List of competitor product URLs (Shopify `/products/*` or any JSON-LD store). |
-| `ourBaselinePrice` | `integer` | `100` | Your baseline product price for computing `priceDiff` and `priceDiffPercent`. |
-| `geminiApiKey` | `string` (secret) | `""` | Optional Google Gemini API key (BYOK). Falls back to `GEMINI_API_KEY` env var if set. |
-| `geminiModel` | `string` | `""` | Optional Gemini model override (defaults to `gemini-2.5-flash`). |
-
----
-
-## Sample Output (Dataset Item)
+## Sample Output (1 Dataset Record)
 
 ```json
 {
@@ -63,27 +35,53 @@ Pricing starts at $2.00 per 1,000 products (down to $1.00/1,000 on higher Apify 
   "pricePosition": "COMPETITOR_CHEAPER",
   "recommendedAction": "LAUNCH_PROMO_BUNDLE",
   "urgencyLevel": "MEDIUM",
-  "merchandisingProposal": "Competitor Men's Tree Runners is priced at 98.0 USD (-2.0 USD / -2.0% vs our 100.0 USD baseline) with free shipping over $75. Launch a limited-time bundle or match free-shipping parity rather than cutting list price directly.",
-  "slackAlertMessage": "*Competitor Price & Stock Alert* [MEDIUM]\n• *Product:* Men's Tree Runners\n• *Competitor Price:* 98.0 USD (vs Baseline 100.0 USD: -2.00 USD (-2.00%))\n• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $75\n• *Recommended Action:* `LAUNCH_PROMO_BUNDLE`",
-  "aiAnalysisMode": "Gemini",
-  "checkedAt": "2026-11-16T15:30:00+00:00"
+  "merchandisingProposal": "Competitor 'Men's Tree Runners' is priced at 98 USD (-2 USD (-2.00%) vs our 100 USD baseline) with 'Free shipping on orders over $75'. Consider a targeted price match or value bundle to protect conversion.",
+  "slackAlertMessage": "*Competitor Price & Stock Alert* [MEDIUM]\n• *Product:* Men's Tree Runners\n• *Competitor Price:* 98 USD (vs Baseline 100 USD: -2 USD (-2.00%))\n• *Stock:* `IN_STOCK` | *Shipping:* Free shipping on orders over $75\n• *Recommended Action:* `LAUNCH_PROMO_BUNDLE`",
+  "aiAnalysisMode": "RuleBasedFallback",
+  "checkedAt": "2026-11-30T15:30:00+00:00"
 }
 ```
 
 ---
 
+## Key Features
+
+1. **Dual-Engine Product Extraction (Shopify JSON + Schema.org JSON-LD)**
+   - **Shopify `/products/*.json` (and `.js` availability fallback)**: Queries Shopify product JSON endpoints directly for product title, brand, SKU, variant count, price, `compareAtPrice`, and stock status.
+   - **Schema.org JSON-LD (`Product` / `Offer` / `AggregateOffer`) + OpenGraph Fallback**: Supports non-Shopify stores by parsing `<script type="application/ld+json">` blocks and meta tags.
+2. **Accurate Stock & Free Shipping Detection**
+   - Normalizes availability into `IN_STOCK`, `OUT_OF_STOCK`, or `UNKNOWN`.
+   - Extracts free-shipping conditions from JSON-LD `OfferShippingDetails` and English/Japanese storefront banners (e.g., `"Free shipping on orders over $75"`, `"5,000円以上で送料無料"`).
+3. **Baseline Price Gap Calculation**
+   - Compares each competitor's live price against your `ourBaselinePrice` and outputs `priceDiff`, `priceDiffPercent`, and `pricePosition` (`COMPETITOR_CHEAPER`, `COMPETITOR_HIGHER`, `EQUAL`, `UNKNOWN`).
+4. **Actionable Recommendations & Slack Alerts (Optional Gemini 2.5 Flash)**
+   - Works out of the box with deterministic rule-based alerts (`RuleBasedFallback`), or pass a `geminiApiKey` to generate tailored proposals via `gemini-2.5-flash`.
+5. **Fast, Low-Cost, Browserless Architecture**
+   - Runs purely on async `httpx` requests without launching headless browsers, keeping compute cost minimal.
+
+---
+
+## Input Parameters
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `productUrls` | `string[]` | `["https://allbirds.com/products/mens-tree-runners"]` | List of competitor product URLs (Shopify `/products/*` or any JSON-LD store). |
+| `ourBaselinePrice` | `integer` | `100` | Your baseline product price for computing `priceDiff` and `priceDiffPercent`. |
+| `geminiApiKey` | `string` (secret) | `""` | Optional Google Gemini API key (BYOK). Falls back to rule-based alerts if omitted. |
+| `geminiModel` | `string` | `""` | Optional Gemini model override (defaults to `gemini-2.5-flash`). |
+
+---
+
 ## Pricing (Pay-Per-Event)
 
-This Actor uses transparent **Pay-Per-Event** monetization:
-- **`product-analyzed`** (`count=1`): Charged once per product URL successfully analyzed and pushed to the dataset. Failed, unreachable, or missing URLs are safely recorded as `UNKNOWN` without charging.
+- **`product-analyzed`** (`$2.00 / 1,000 products`, `count=1`): Charged once per product URL successfully analyzed and pushed to the dataset. Failed, unreachable, or missing URLs are recorded as `UNKNOWN` without charging.
 
 ---
 
 ## Integration with Slack, n8n, Make, and AI Agents (MCP)
 
-1. **Automated Slack Alerts (n8n / Make)**:
+1. **Automated Slack Alerts (n8n / Make)**
    - Schedule this Actor daily or hourly via Apify Schedules or n8n's Apify node.
    - Filter items where `urgencyLevel == "HIGH"` (e.g., `OUT_OF_STOCK` or major price undercut) and forward `slackAlertMessage` straight to a Slack Incoming Webhook.
-2. **AI Agent Integration (Apify MCP)**:
+2. **AI Agent Integration (Apify MCP)**
    - Connect via `https://mcp.apify.com` so your AI merchandising assistant can inspect live competitor prices, stockouts, and shipping offers on demand.
-

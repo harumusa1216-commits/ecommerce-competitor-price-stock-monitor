@@ -1,0 +1,88 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "productName",
+          "brand",
+          "competitorPrice",
+          "currency",
+          "priceDiff",
+          "priceDiffPercent",
+          "stockStatus",
+          "freeShippingCondition",
+          "recommendedAction",
+          "urgencyLevel",
+          "merchandisingProposal",
+          "url",
+          "aiAnalysisMode",
+          "checkedAt"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "productName": {
+            "label": "Product",
+            "format": "text"
+          },
+          "brand": {
+            "label": "Brand",
+            "format": "text"
+          },
+          "competitorPrice": {
+            "label": "Competitor Price",
+            "format": "number"
+          },
+          "currency": {
+            "label": "Currency",
+            "format": "text"
+          },
+          "priceDiff": {
+            "label": "Price Diff",
+            "format": "number"
+          },
+          "priceDiffPercent": {
+            "label": "Diff (%)",
+            "format": "number"
+          },
+          "stockStatus": {
+            "label": "Stock Status",
+            "format": "text"
+          },
+          "freeShippingCondition": {
+            "label": "Free Shipping",
+            "format": "text"
+          },
+          "recommendedAction": {
+            "label": "Recommended Action",
+            "format": "text"
+          },
+          "urgencyLevel": {
+            "label": "Urgency",
+            "format": "text"
+          },
+          "merchandisingProposal": {
+            "label": "Merchandising Proposal",
+            "format": "text"
+          },
+          "url": {
+            "label": "Product URL",
+            "format": "link"
+          },
+          "aiAnalysisMode": {
+            "label": "Analysis Mode",
+            "format": "text"
+          },
+          "checkedAt": {
+            "label": "Checked At",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}
